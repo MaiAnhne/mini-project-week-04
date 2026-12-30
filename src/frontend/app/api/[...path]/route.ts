@@ -9,13 +9,25 @@ async function handle(req: NextRequest) {
   const login = path === "/login" && method === "POST";
   const logout = path === "/logout" && method === "POST";
   // Chỉ chuyển tiếp những đường dẫn và phương thức giao diện cần dùng.
-  const register = path === "/register" && method === "POST";
-  if (!register && !login && !logout) return new Response(null, { status: 404 });
+  const allowed =
+    (path === "/register" && method === "POST") ||
+    (path === "/products" && ["GET", "POST"].includes(method)) ||
+    (/^\/products\/\d+$/.test(path) &&
+      ["PUT", "DELETE", "GET"].includes(method)) ||
+    (path === "/categories" && ["GET", "POST"].includes(method)) ||
+    (path === "/users/all" && method === "GET");
+  if (!allowed && !login && !logout) return new Response(null, { status: 404 });
   try {
     const payload = logout
       ? { refresh_token: req.cookies.get("refresh")?.value }
-      : await req.json();
-    const res = await backend(path, method, payload);
+      : ["POST", "PUT"].includes(method)
+        ? await req.json()
+        : undefined;
+    const res = await backend(
+      path + (path === "/users/all" ? req.nextUrl.search : ""),
+      method,
+      payload,
+    );
     if (login && res.ok) {
       const data = await res.json();
       const out = NextResponse.json({ ok: true });
@@ -55,4 +67,4 @@ async function handle(req: NextRequest) {
     );
   }
 }
-export { handle as POST };
+export { handle as GET, handle as POST, handle as PUT, handle as DELETE };
