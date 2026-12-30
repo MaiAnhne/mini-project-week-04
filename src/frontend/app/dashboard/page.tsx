@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { backend } from "@/lib/auth";
 import Profile from "./Profile";
+import Dashboard from "./Dashboard";
 import type { User } from "@/types/dto";
 export default async function Page() {
   // Xác minh phiên trước khi hiển thị dữ liệu của tài khoản.
@@ -13,5 +14,6 @@ export default async function Page() {
     );
   if (!res.ok) redirect("/login");
   const user: User = await res.json();
-  return <Profile user={user} />;
+  if (process.env.WEEK01_AUTH_ONLY !== "false") return <Profile user={user} />;
+  return <Dashboard user={user} />;
 }

@@ -2,9 +2,9 @@
 
 [← Kho tổng Weekly Mini Projects](https://github.com/MaiAnhne/Weekly-mini-projects)
 
-Hai buổi đầu xây dựng giao diện tài khoản kết nối [FastAPI tuần 1](https://github.com/MaiAnhne/mini-project-week-01). Người dùng có thể tạo tài khoản, đăng nhập, xem hồ sơ và đăng xuất.
+Buổi 1–2 xây dựng giao diện tài khoản kết nối [FastAPI tuần 1](https://github.com/MaiAnhne/mini-project-week-01). Người dùng có thể tạo tài khoản, đăng nhập, xem hồ sơ và đăng xuất.
 
-## Chạy trên máy cá nhân
+## Chạy buổi 1–2 trên máy cá nhân
 
 Cần Git, Python 3.12 và Node.js 22. Mở hai cửa sổ PowerShell tại cùng thư mục lưu dự án.
 
@@ -54,3 +54,23 @@ Axios gửi yêu cầu từ trình duyệt đến Route Handler của Next.js. S
 3. Tải lại trang để kiểm tra phiên. Đăng xuất rồi mở lại /dashboard để kiểm tra chuyển hướng.
 
 Dừng máy chủ bằng Ctrl+C. Tại src/frontend, chạy `npm run typecheck` và `npm run build` để kiểm tra trước khi triển khai.
+
+
+## Buổi 3 · Dashboard quản lý kho
+
+Để xem dashboard, khởi động [Chợ Xanh tuần 3](https://github.com/MaiAnhne/mini-project-week-03#readme) bằng Docker Compose và kiểm tra [kết nối dữ liệu](http://localhost/api/health/services). Có thể nạp bộ sản phẩm mẫu theo hướng dẫn tuần 3.
+
+Tại `src/frontend`, chạy `npm ci` nếu chưa cài thư viện. Dừng Next.js cũ rồi chạy trong PowerShell.
+
+```powershell
+$env:API_BASE_URL = "http://127.0.0.1/api"
+$env:WEEK01_AUTH_ONLY = "false"
+npm run dev
+```
+
+Mở [Đăng nhập](http://localhost:3000/login) và dùng tài khoản tuần 3. Để xem lại hồ sơ buổi 2, mở PowerShell mới và chạy theo cấu hình mặc định của `.env.example`.
+
+- `MarketShell.tsx` tổ chức thanh điều hướng, menu di động và vùng nội dung bằng Grid và Flexbox. Nút mặt trăng lưu lựa chọn giao diện vào localStorage.
+- `SummaryCard.tsx` hiển thị số liệu từ API. `Chart.tsx` so sánh tồn kho và phân nhóm theo số lượng. Nhấn **Sắp hết** để lọc những mặt hàng còn 1–5 đơn vị.
+- `ProductTable.tsx` hiển thị sản phẩm dạng bảng hoặc thẻ tùy chiều rộng. `Table.tsx` hiển thị danh sách tài khoản cho quản trị viên.
+- `app/dashboard/loading.tsx` cung cấp giao diện chờ qua Suspense của App Router. Dashboard cũng hiển thị khung chờ trong lúc Axios tải sản phẩm và danh mục.
