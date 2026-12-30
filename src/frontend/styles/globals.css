@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+  --bg: #f3f6f3;
+  --paper: white;
+  --ink: #172f29;
+  --muted: #5a726b;
+  --edge: #dee7e2;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 760;
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+.brand svg {
+  background: #c8f37d;
+  color: #123c31;
+  border-radius: 13px;
+  padding: 7px;
+  width: 40px;
+  height: 40px;
+}
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+button:hover {
+  background: #7b998329;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary {
+  background: #137856;
+  color: white;
+  padding: 12px 17px;
+}
+.primary:hover {
+  background: #10533f;
+}
+.card,
+.surface {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+}
+.card {
+  border-radius: 18px;
+  box-shadow: 0 3px 12px #16271d04;
+}
+.muted {
+  color: var(--muted);
+}
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  background: var(--paper);
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+label input,
+label select {
+  margin-top: 6px;
+}
+:focus-visible {
+  outline: 2px solid #18a47a;
+}
+[role="alert"] {
+  background: #ffebde;
+  color: #963d20;
+  padding: 12px;
+  border-radius: 8px;
+}
+.login {
+  width: min(880px, 100%);
+  box-shadow: 0 18px 80px #14342512;
+}
+.leaves {
+  height: 100px;
+  position: relative;
+}
+.leaves i {
+  position: absolute;
+  bottom: -85px;
+  left: 52%;
+  width: 135px;
+  height: 240px;
+  transform: rotate(37deg);
+  border-radius: 100% 0;
+  background: #c8f37d;
+}
+.leaves i:first-child {
+  background: #1c715b;
+  transform: rotate(-35deg);
+  left: 28%;
+}
+.leaves i:last-child {
+  background: #36ac78;
+  transform: rotate(74deg);
+  bottom: -145px;
+  left: 35%;
+}
+@media (max-width: 767px) {
+  .leaves {
+    position: absolute;
+    right: 125px;
+    bottom: 0;
+    transform: scale(0.65);
+  }
+}
