@@ -1,5 +1,6 @@
 import Form from "@/app/login/form";
 import { Sprout } from "lucide-react";
+// Dùng chung khung giao diện cho đăng nhập và đăng ký, chọn chế độ qua register.
 export default function AuthPanel({ register = false }: { register?: boolean }) {
   return (
     <main className="min-h-screen grid place-items-center p-5">
@@ -9,7 +10,7 @@ export default function AuthPanel({ register = false }: { register?: boolean }) 
             <Sprout /> Lá Market
           </div>
           <h1 className="text-4xl font-bold tracking-tight z-10">
-            Tài khoản của bạn
+            {process.env.WEEK01_AUTH_ONLY === "true" ? "Tài khoản của bạn" : "Quản lý cửa hàng"}
           </h1>
           <div aria-hidden className="leaves">
             <i />

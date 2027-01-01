@@ -1,16 +1,17 @@
 "use client";
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { Boxes, Box, PackageX, Plus, RefreshCw } from "lucide-react";
 import MarketShell, { sections } from "@/components/MarketShell";
 import ProductTable from "@/components/ProductTable";
-import { level } from "@/lib/stock";
+
 import { api } from "@/lib/api";
-import type { Category, Product, User } from "@/types/dto";
+import type { Category, Product, User, Inventory } from "@/types/dto";
 import SummaryCard from "@/components/SummaryCard";
 import Editor from "@/components/Editor";
 import Table from "@/components/Table";
 import Loading from "./loading";
+// Tách biểu đồ thành gói tải riêng khi mở mục tương ứng.
 const Chart = dynamic(() => import("@/components/Chart"), {
   ssr: false,
   loading: () => (
@@ -21,15 +22,23 @@ const Chart = dynamic(() => import("@/components/Chart"), {
     />
   ),
 });
+
 export default function Dashboard({ user }: { user: User }) {
   const [dark, setDark] = useState(false),
     [tab, setTab] = useState(0),
     [filter, setFilter] = useState(-1),
     [revision, setRevision] = useState(0);
-  const [items, setItems] = useState<Product[]>([]),
+  const [stats, setStats] = useState<Inventory>({
+      total: 0,
+      stock: 0,
+      empty: 0,
+      low: 0,
+      top: [],
+    }),
     [categories, setCategories] = useState<Category[]>([]);
   const [busy, setBusy] = useState(true),
     [error, setError] = useState("");
+  // undefined đóng biểu mẫu, null tạo mới, còn đối tượng sản phẩm dùng để chỉnh sửa.
   const [editing, edit] = useState<Product | null | undefined>();
   const admin = user.role === "admin",
     canEdit = admin || user.role === "staff";
@@ -37,12 +46,13 @@ export default function Dashboard({ user }: { user: User }) {
     setBusy(true);
     setError("");
     try {
+      // Tải song song thống kê toàn kho và danh mục vì hai truy vấn độc lập.
       const [products, groups] = await Promise.all([
-        api.get<Product[]>("/products", { signal }),
+        api.get<Inventory>("/products/overview", { signal }),
         api.get<Category[]>("/categories", { signal }),
       ]);
       if (!signal?.aborted) {
-        setItems(products.data);
+        setStats(products.data);
         setCategories(groups.data);
       }
     } catch (e) {
@@ -60,13 +70,6 @@ export default function Dashboard({ user }: { user: User }) {
       controller.abort();
     };
   }, [load]);
-  const stats = useMemo(
-    () => ({
-      stock: items.reduce((n, p) => n + p.stock, 0),
-      empty: items.filter((p) => !p.stock).length,
-    }),
-    [items],
-  );
   const showStock = useCallback((i: number) => {
     setFilter(i);
     setTab(1);
@@ -75,7 +78,8 @@ export default function Dashboard({ user }: { user: User }) {
     if (!confirm("Xóa " + p.name + "?")) return;
     try {
       await api.delete("/products/" + p.id);
-      setItems((prev) => prev.filter((x) => x.id !== p.id));
+      // Sau khi xóa, lấy lại số liệu từ máy chủ để cập nhật cả thống kê tồn kho.
+      await load();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -147,7 +151,7 @@ export default function Dashboard({ user }: { user: User }) {
                   label="Mặt hàng"
                   tone="forest"
                   note={categories.length + " danh mục"}
-                  value={String(items.length)}
+                  value={String(stats.total)}
                   icon={Box}
                 />
                 <SummaryCard
@@ -160,21 +164,18 @@ export default function Dashboard({ user }: { user: User }) {
                 <SummaryCard
                   label="Hết hàng"
                   tone="peach"
-                  note={
-                    items.filter((p) => level(p.stock) === 1).length +
-                    " mặt hàng sắp hết"
-                  }
+                  note={stats.low + " mặt hàng sắp hết"}
                   value={String(stats.empty)}
                   icon={PackageX}
                 />
               </div>
-              <Chart items={items} filter={showStock} />
+              <Chart stats={stats} filter={showStock} />
             </>
           )}
           <ProductTable
             key={tab + "-" + filter + "-" + revision}
             initialLevel={filter}
-            {...{ items, categories, canEdit, admin, edit, remove, error }}
+            {...{ categories, canEdit, admin, edit, remove, error }}
           />
         </>
       )}
@@ -190,8 +191,8 @@ export default function Dashboard({ user }: { user: User }) {
             )
           }
           close={() => edit(undefined)}
-          saved={(p) => {
-            setItems((prev) => [p, ...prev.filter((x) => x.id !== p.id)]);
+          saved={() => {
+            void load();
             edit(undefined);
             setFilter(-1);
             setRevision((n) => n + 1);
