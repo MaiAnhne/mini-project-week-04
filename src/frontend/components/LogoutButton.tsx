@@ -11,6 +11,7 @@ export default function LogoutButton() {
     setBusy(true);
     setError("");
     try {
+      // Chờ máy chủ xử lý phiên trước khi chuyển về trang đăng nhập.
       await api.post("/logout");
       location.replace("/login");
     } catch (error) {

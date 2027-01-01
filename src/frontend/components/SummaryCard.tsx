@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+// Dùng chung bố cục cho các chỉ số để từng thẻ chỉ cần nhận dữ liệu hiển thị.
 export default function SummaryCard({
   label,
   value,

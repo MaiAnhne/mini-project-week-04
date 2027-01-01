@@ -74,3 +74,12 @@ Mở [Đăng nhập](http://localhost:3000/login) và dùng tài khoản tuần 
 - `SummaryCard.tsx` hiển thị số liệu từ API. `Chart.tsx` so sánh tồn kho và phân nhóm theo số lượng. Nhấn **Sắp hết** để lọc những mặt hàng còn 1–5 đơn vị.
 - `ProductTable.tsx` hiển thị sản phẩm dạng bảng hoặc thẻ tùy chiều rộng. `Table.tsx` hiển thị danh sách tài khoản cho quản trị viên.
 - `app/dashboard/loading.tsx` cung cấp giao diện chờ qua Suspense của App Router. Dashboard cũng hiển thị khung chờ trong lúc Axios tải sản phẩm và danh mục.
+
+## Buổi 4 · Phân trang và cuộn ảo
+
+Dùng cấu hình buổi 3 với backend tuần 3 có API `/products/page` và `/products/overview`. Chạy lại `npm ci` trước khi khởi động giao diện.
+
+- Quản trị viên có thể tìm tài khoản, lọc theo vai trò và trạng thái. Bảng tải thêm 20 tài khoản mỗi lần và chỉ dựng các hàng gần vùng hiển thị.
+- Mỗi trang sản phẩm có tối đa 10 mặt hàng. Thống kê tổng kho độc lập với bộ lọc.
+
+[Xem cơ chế, cách chạy kiểm thử và kết quả đo](docs/buoi-4-pagination-virtual-scroll.md).

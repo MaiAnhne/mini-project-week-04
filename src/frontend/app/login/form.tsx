@@ -27,6 +27,7 @@ export default function Form({ register = false }: { register?: boolean }) {
           if (signingUp) {
             if (password !== data.get("confirm"))
               throw new Error("Mật khẩu nhập lại chưa khớp.");
+            // Đếm số byte UTF-8 vì một ký tự có dấu có thể chiếm nhiều byte.
             if (new TextEncoder().encode(password).length > 72)
               throw new Error("Mật khẩu vượt quá 72 byte. Hãy dùng mật khẩu ngắn hơn.");
             await api.post("/register", {

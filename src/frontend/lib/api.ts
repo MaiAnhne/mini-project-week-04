@@ -1,8 +1,10 @@
 import axios from "axios";
+// Gửi yêu cầu qua Next.js để máy chủ gắn JWT khi gọi FastAPI.
 export const api = axios.create({
   baseURL: "/api",
   headers: { "X-Dashboard": "1" },
 });
+// Giữ người dùng ở biểu mẫu khi sai mật khẩu, chuyển về đăng nhập nếu phiên hết hạn.
 api.interceptors.response.use(
   (r) => r,
   (e) => {

@@ -21,3 +21,12 @@ export type Product = {
   image_url: string | null;
 };
 export type Category = { id: number; name: string };
+
+// Thống kê toàn kho do API tổng hợp, độc lập với trang sản phẩm đang hiển thị.
+export type Inventory = {
+  total: number;
+  stock: number;
+  empty: number;
+  low: number;
+  top: Pick<Product, "id" | "name" | "stock">[];
+};
