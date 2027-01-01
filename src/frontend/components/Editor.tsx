@@ -21,6 +21,7 @@ export default function Editor({
   const [newName, setNewName] = useState("");
   const adding = categoryId === "new";
 
+  // Tạo danh mục ngay trong biểu mẫu để giữ lại thông tin sản phẩm đang nhập.
   async function createCategory() {
     const name = newName.trim();
     const slug = name.toLowerCase().normalize("NFD")
@@ -56,6 +57,7 @@ export default function Editor({
       <form
         onSubmit={async (e) => {
           e.preventDefault();
+          // Tránh gửi trùng hoặc lưu sản phẩm khi danh mục mới chưa được tạo xong.
           if (busy || adding) return;
           const form = new FormData(e.currentTarget);
           const get = (k: string) => String(form.get(k) || "").trim();

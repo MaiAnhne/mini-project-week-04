@@ -15,7 +15,8 @@ async function handle(req: NextRequest) {
     (/^\/products\/\d+$/.test(path) &&
       ["PUT", "DELETE", "GET"].includes(method)) ||
     (path === "/categories" && ["GET", "POST"].includes(method)) ||
-    (path === "/users/all" && method === "GET");
+    (["/users/all", "/products/page", "/products/overview"].includes(path) &&
+      method === "GET");
   if (!allowed && !login && !logout) return new Response(null, { status: 404 });
   try {
     const payload = logout
@@ -24,10 +25,14 @@ async function handle(req: NextRequest) {
         ? await req.json()
         : undefined;
     const res = await backend(
-      path + (path === "/users/all" ? req.nextUrl.search : ""),
+      path +
+        (["/users/all", "/products/page"].includes(path)
+          ? req.nextUrl.search
+          : ""),
       method,
       payload,
     );
+    // Lưu token vào cookie HttpOnly để mã giao diện không phải đọc JWT.
     if (login && res.ok) {
       const data = await res.json();
       const out = NextResponse.json({ ok: true });
@@ -55,6 +60,7 @@ async function handle(req: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
+    // Xóa cookie khi đăng xuất hoặc khi FastAPI từ chối phiên hiện tại.
     if (logout || res.status === 401) {
       out.cookies.delete("access");
       out.cookies.set("refresh", "", { path: "/api/logout", maxAge: 0 });

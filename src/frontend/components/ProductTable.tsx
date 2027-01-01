@@ -1,4 +1,6 @@
-import { useState, useMemo } from "react";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { api } from "@/lib/api";
+import { useState, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,7 +12,6 @@ import {
 import type { Category, Product } from "@/types/dto";
 import { level, levels } from "@/lib/stock";
 type Props = {
-  items: Product[];
   categories: Category[];
   canEdit: boolean;
   admin: boolean;
@@ -20,7 +21,6 @@ type Props = {
   error: string;
 };
 export default function ProductTable({
-  items,
   categories,
   canEdit,
   admin,
@@ -33,25 +33,59 @@ export default function ProductTable({
     [group, setGroup] = useState(""),
     [stock, setStock] = useState(initialLevel),
     [page, setPage] = useState(0);
-  const rows = useMemo(
-    () =>
-      items.filter(
-        (p) =>
-          (!group || String(p.category_id ?? "none") === group) &&
-          (stock < 0 || level(p.stock) === stock) &&
-          (p.name + " " + p.sku)
-            .toLowerCase()
-            .includes(query.trim().toLowerCase()),
-      ),
-    [items, group, stock, query],
-  );
-  const pages = Math.max(1, Math.ceil(rows.length / 10)),
-    current = Math.min(page, pages - 1);
+  const [rows, setRows] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [busy, setBusy] = useState(true);
+  const [problem, setProblem] = useState("");
+  const [retry, setRetry] = useState(0);
+  const term = useDebouncedValue(query.trim());
+  useEffect(() => {
+    // Chờ từ khóa ổn định trước khi gửi truy vấn cho trang vừa chọn.
+    if (term !== query.trim()) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setBusy(true);
+    setProblem("");
+    api
+      .get<{ items: Product[]; total: number }>("/products/page", {
+        signal,
+        params: {
+          skip: page * 10,
+          limit: 10,
+          q: term || undefined,
+          stock: ["available", "low", "empty"][stock],
+          category_id: group && group !== "none" ? group : undefined,
+          uncategorized: group === "none" || undefined,
+        },
+      })
+      .then(({ data }) => {
+        if (signal.aborted) return;
+        setRows(data.items);
+        setTotal(data.total);
+        // Nếu vừa xóa hàng cuối của trang, quay về trang cuối còn dữ liệu.
+        if (page > 0 && !data.items.length)
+          setPage(Math.max(0, Math.ceil(data.total / 10) - 1));
+      })
+      .catch((e) => {
+        if (!signal.aborted) {
+          setProblem(e.message);
+          setRows([]);
+          setTotal(0);
+        }
+      })
+      .finally(() => {
+        if (!signal.aborted) setBusy(false);
+      });
+    // Hủy truy vấn cũ khi đổi trang hoặc bộ lọc để tránh ghi đè kết quả mới.
+    return () => controller.abort();
+  }, [page, group, stock, term, query, retry]);
+  const pages = Math.max(1, Math.ceil(total / 10)),
+    current = page;
   return (
     <section className="card catalog">
       <div className="toolbar">
         <h2>
-          Danh sách sản phẩm <span>{rows.length}</span>
+          Danh sách sản phẩm <span>{total}</span>
         </h2>
         <div className="filters">
           <div className="search">
@@ -60,6 +94,7 @@ export default function ProductTable({
               type="search"
               placeholder="Tìm tên hoặc SKU"
               aria-label="Tìm sản phẩm"
+              maxLength={255}
               value={query}
               onChange={(e) => {
                 setPage(0);
@@ -116,7 +151,7 @@ export default function ProductTable({
           </tr>
         </thead>
         <tbody>
-          {rows.slice(current * 10, current * 10 + 10).map((p) => (
+          {rows.map((p) => (
             <tr key={p.id}>
               <td>
                 <div className="product">
@@ -183,23 +218,29 @@ export default function ProductTable({
           ))}
         </tbody>
       </table>
-      {!rows.length && (
-        <p className="text-center p-8 muted">
-          {error
-            ? "Chưa tải được danh sách."
-            : items.length
-              ? "Không có sản phẩm phù hợp với bộ lọc."
-              : "Kho chưa có sản phẩm."}
+      {busy ? (
+        <p className="text-center p-4 muted" role="status">
+          Đang tải sản phẩm…
         </p>
+      ) : problem ? (
+        <button onClick={() => setRetry((v) => v + 1)}>
+          {problem} Thử lại
+        </button>
+      ) : (
+        !total && (
+          <p className="text-center p-8 muted">
+            {error || "Không có sản phẩm phù hợp."}
+          </p>
+        )
       )}
       <footer>
         <span>
-          {rows.length ? current * 10 + 1 : 0}–
-          {Math.min(current * 10 + 10, rows.length)} / {rows.length} mặt hàng
+          {total ? current * 10 + 1 : 0}–{Math.min(current * 10 + 10, total)} /{" "}
+          {total} mặt hàng
         </span>
         <button
           aria-label="Trang trước"
-          disabled={!current}
+          disabled={busy || !current}
           onClick={() => setPage(current - 1)}
         >
           <ChevronLeft size={17} />
@@ -207,7 +248,7 @@ export default function ProductTable({
         {current + 1} / {pages}
         <button
           aria-label="Trang sau"
-          disabled={current + 1 >= pages}
+          disabled={busy || current + 1 >= pages}
           onClick={() => setPage(current + 1)}
         >
           <ChevronRight size={17} />

@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo } from "react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -12,24 +12,24 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import type { Product } from "@/types/dto";
-import { levels, level } from "@/lib/stock";
+import type { Inventory } from "@/types/dto";
+import { levels } from "@/lib/stock";
 const colors = ["#179673", "#f2af42", "#ed705b"];
 function Chart({
-  items,
+  stats,
   filter,
 }: {
-  items: Product[];
+  stats: Inventory;
   filter: (index: number) => void;
 }) {
-  const top = useMemo(
-    () => [...items].sort((a, b) => b.stock - a.stock).slice(0, 6),
-    [items],
-  );
-  const groups = levels.map((name, i) => ({
-    name,
-    value: items.filter((p) => level(p.stock) === i).length,
-  }));
+  const top = stats.top;
+  const counts = [
+    stats.total - stats.low - stats.empty,
+    stats.low,
+    stats.empty,
+  ];
+  // Ghép số lượng từ API với nhãn theo thứ tự còn hàng, sắp hết và hết hàng.
+  const groups = levels.map((name, i) => ({ name, value: counts[i] }));
   return (
     <div className="visuals">
       <section className="card plot">
@@ -131,7 +131,7 @@ function Chart({
             </Pie>
           </PieChart>
           <div>
-            <strong>{items.length}</strong>mặt hàng
+            <strong>{stats.total}</strong>mặt hàng
           </div>
         </div>
         {groups.map((g, i) => (
