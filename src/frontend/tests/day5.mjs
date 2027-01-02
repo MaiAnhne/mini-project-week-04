@@ -9,8 +9,12 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1366, height: 850 },
   });
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(Number(process.env.UI_TIMEOUT_MS || 20000));
   const errors = [];
+  let categoryRequests = 0;
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/api/categories") categoryRequests++;
+  });
   page.on("pageerror", e => errors.push(e.message));
   const click = name => page.getByRole("button", { name, exact: true }).click();
   await page.goto(app + "/dashboard");
@@ -47,6 +51,31 @@ try {
   assert.ok(rows.items.length && rows.items.every(p => p.stock > 0 && p.stock <= 5));
   await page.locator(".catalog tbody tr").first().waitFor();
   console.log("PASS stock filter");
+  // Kiểm tra cả giao diện và số lần tải danh mục sau từng thao tác ghi.
+  await click("Tổng quan");
+  await page.locator(".stock-ring strong").waitFor();
+  const initialRequests = categoryRequests;
+  assert.ok(initialRequests > 0);
+  await click("Thêm sản phẩm");
+  for (const [key, value] of Object.entries({
+    name: "Hàng kiểm thử", sku: "TEST-CRUD", price: "25000", stock: "8",
+  })) {
+    await page.locator("dialog [name=" + key + "]").fill(value);
+  }
+  await click("Lưu");
+  await click("Sửa Hàng kiểm thử");
+  await page.locator("dialog [name=name]").fill("Hàng đã sửa");
+  await page.locator("dialog [name=stock]").fill("3");
+  await click("Lưu");
+  await page.waitForFunction(low =>
+    Number(document.querySelectorAll(".legend b")[1]?.textContent) === low + 1, stats.low);
+  page.once("dialog", dialog => dialog.accept());
+  await click("Xóa Hàng đã sửa");
+  await page.waitForFunction(total =>
+    Number(document.querySelector(".stock-ring strong")?.textContent) === total, stats.total);
+  await page.locator(".catalog tbody tr").first().waitFor();
+  assert.equal(categoryRequests, initialRequests);
+  console.log("PASS CRUD, updated chart, no redundant category requests");
   await click("Luồng dữ liệu");
   const diagram = page.locator('[role="img"] svg[id^="marketFlow"]');
   for (const [name, label] of [["Xác thực", "FastAPI"], ["Tồn kho","Recharts"], ["Đồng bộ","MongoDB"]]) {

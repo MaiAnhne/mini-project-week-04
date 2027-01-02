@@ -2,17 +2,17 @@
 import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { Boxes, Box, PackageX, Plus, RefreshCw } from "lucide-react";
-import MarketShell, { sections } from "@/components/MarketShell";
-import ProductTable from "@/components/ProductTable";
+import MarketShell, { sections } from "./components/MarketShell";
+import ProductTable from "./components/ProductTable";
 
 import { api } from "@/lib/api";
 import type { Category, Product, User, Inventory } from "@/types/dto";
-import SummaryCard from "@/components/SummaryCard";
-import Editor from "@/components/Editor";
-import Table from "@/components/Table";
+import SummaryCard from "./components/SummaryCard";
+import Editor from "./components/Editor";
+import Table from "./components/Table";
 import Loading from "./loading";
 // Tách biểu đồ và sơ đồ thành các gói tải riêng khi mở mục tương ứng.
-const Chart = dynamic(() => import("@/components/Chart"), {
+const Chart = dynamic(() => import("./components/Chart"), {
   ssr: false,
   loading: () => (
     <div
@@ -22,7 +22,7 @@ const Chart = dynamic(() => import("@/components/Chart"), {
     />
   ),
 });
-const Flow = dynamic(() => import("@/components/Flow"), {
+const Flow = dynamic(() => import("./components/Flow"), {
   ssr: false,
   loading: () => (
     <div
@@ -51,18 +51,19 @@ export default function Dashboard({ user }: { user: User }) {
   const [editing, edit] = useState<Product | null | undefined>();
   const admin = user.role === "admin",
     canEdit = admin || user.role === "staff";
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async (signal?: AbortSignal, reloadCategories = true) => {
     setBusy(true);
     setError("");
     try {
       // Tải song song thống kê toàn kho và danh mục vì hai truy vấn độc lập.
       const [products, groups] = await Promise.all([
         api.get<Inventory>("/products/overview", { signal }),
-        api.get<Category[]>("/categories", { signal }),
+        // Thêm, sửa, xóa sản phẩm không làm thay đổi danh mục đã tải.
+        reloadCategories ? api.get<Category[]>("/categories", { signal }) : null,
       ]);
       if (!signal?.aborted) {
         setStats(products.data);
-        setCategories(groups.data);
+        if (groups) setCategories(groups.data);
       }
     } catch (e) {
       if (!signal?.aborted) setError((e as Error).message);
@@ -88,7 +89,7 @@ export default function Dashboard({ user }: { user: User }) {
     try {
       await api.delete("/products/" + p.id);
       // Sau khi xóa, lấy lại số liệu từ máy chủ để cập nhật cả thống kê tồn kho.
-      await load();
+      await load(undefined, false);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -203,7 +204,7 @@ export default function Dashboard({ user }: { user: User }) {
           }
           close={() => edit(undefined)}
           saved={() => {
-            void load();
+            void load(undefined, false);
             edit(undefined);
             setFilter(-1);
             setRevision((n) => n + 1);
