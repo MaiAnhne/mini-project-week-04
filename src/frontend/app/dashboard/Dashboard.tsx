@@ -11,7 +11,7 @@ import SummaryCard from "@/components/SummaryCard";
 import Editor from "@/components/Editor";
 import Table from "@/components/Table";
 import Loading from "./loading";
-// Tách biểu đồ thành gói tải riêng khi mở mục tương ứng.
+// Tách biểu đồ và sơ đồ thành các gói tải riêng khi mở mục tương ứng.
 const Chart = dynamic(() => import("@/components/Chart"), {
   ssr: false,
   loading: () => (
@@ -22,7 +22,16 @@ const Chart = dynamic(() => import("@/components/Chart"), {
     />
   ),
 });
-
+const Flow = dynamic(() => import("@/components/Flow"), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="card h-80 animate-pulse"
+      aria-label="Đang tải"
+      role="status"
+    />
+  ),
+});
 export default function Dashboard({ user }: { user: User }) {
   const [dark, setDark] = useState(false),
     [tab, setTab] = useState(0),
@@ -140,6 +149,8 @@ export default function Dashboard({ user }: { user: User }) {
       {error && <p role="alert">{error}</p>}
       {tab === 2 ? (
         <Table />
+      ) : tab === 3 ? (
+        <Flow dark={dark} />
       ) : busy ? (
         <Loading />
       ) : (

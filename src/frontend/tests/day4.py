@@ -32,7 +32,7 @@ def start(processes, command, port, cwd):
     raise TimeoutError(port)
 
 
-def run(path):
+def run(path, suite="day4.mjs"):
     os.environ.update(
         DATABASE_URL="sqlite:///" + (path / "demo.db").as_posix(),
         SECRET_KEY=secrets.token_hex(32), DEFAULT_ADMIN_USERNAME="tester",
@@ -63,7 +63,7 @@ def run(path):
         web = free_port()
         start(processes, ["node", "node_modules/next/dist/bin/next", "start",
                           "-H", "127.0.0.1", "-p"], web, frontend)
-        subprocess.run(["node", "tests/day4.mjs", str(web)], cwd=frontend, check=True, timeout=240)
+        subprocess.run(["node", f"tests/{suite}", str(web)], cwd=frontend, check=True, timeout=240)
     finally:
         for proc in reversed(processes):
             if proc.poll() is None:
