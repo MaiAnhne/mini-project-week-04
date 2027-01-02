@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import {
   Box,
   Users,
+  Workflow,
   LayoutDashboard,
   Sprout,
   Menu,
@@ -13,10 +14,12 @@ import {
   Store,
 } from "lucide-react";
 import type { User } from "@/types/dto";
+// Dùng chung danh sách mục cho thanh bên và trình đơn trên điện thoại.
 export const sections = [
   { label: "Tổng quan", icon: LayoutDashboard },
   { label: "Sản phẩm", icon: Box },
   { label: "Người dùng", icon: Users },
+  { label: "Luồng dữ liệu", icon: Workflow },
 ];
 type Props = {
   user: User;

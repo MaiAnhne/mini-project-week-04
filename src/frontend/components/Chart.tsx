@@ -22,6 +22,7 @@ function Chart({
   stats: Inventory;
   filter: (index: number) => void;
 }) {
+  // Dùng cùng bộ lọc cho lát cắt và chú giải để mở đúng danh sách sản phẩm.
   const top = stats.top;
   const counts = [
     stats.total - stats.low - stats.empty,
@@ -37,6 +38,9 @@ function Chart({
         <p className="muted">Theo số lượng từng mặt hàng</p>
         {top.length ? (
           <div className="bars">
+            <ul className="sr-only" aria-label="Chi tiết tồn kho">
+              {top.map(p => <li key={p.id}>{p.name} · {p.stock} đơn vị</li>)}
+            </ul>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={top}
@@ -126,7 +130,8 @@ function Chart({
               {groups
                 .filter((g) => g.value)
                 .map((g) => (
-                  <Cell key={g.name} fill={colors[levels.indexOf(g.name)]} />
+                  <Cell key={g.name} fill={colors[levels.indexOf(g.name)]}
+                    cursor="pointer" onClick={() => filter(levels.indexOf(g.name))} />
                 ))}
             </Pie>
           </PieChart>
@@ -138,6 +143,9 @@ function Chart({
           <button className="legend" key={g.name} onClick={() => filter(i)}>
             <i style={{ background: colors[i] }} />
             {g.name}
+            <span className="muted text-xs">
+              {stats.total ? (100 * g.value / stats.total).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : 0}%
+            </span>
             <b>{g.value}</b>
           </button>
         ))}
