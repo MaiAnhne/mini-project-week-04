@@ -32,19 +32,30 @@ def start(processes, command, port, cwd):
     raise TimeoutError(port)
 
 
-def run(path, suite="day4.mjs"):
+def run(path, suite="day4.mjs", *, services=None, dev=False):
     os.environ.update(
         DATABASE_URL="sqlite:///" + (path / "demo.db").as_posix(),
         SECRET_KEY=secrets.token_hex(32), DEFAULT_ADMIN_USERNAME="tester",
         DEFAULT_ADMIN_EMAIL="tester@example.com", DEFAULT_ADMIN_PASSWORD=secrets.token_hex(16),
-        MONGO_URI="", REDIS_URL="", WEEK01_AUTH_ONLY="false", NEXT_TELEMETRY_DISABLED="1",
+        MONGO_URI="", REDIS_URL="", NEXT_TELEMETRY_DISABLED="1",
     )
+    if dev:
+        # Kiểm tra cấu hình mặc định và chờ Next.js biên dịch lần đầu.
+        os.environ.pop("WEEK01_AUTH_ONLY", None)
+        os.environ["UI_TIMEOUT_MS"] = "90000"
+    else:
+        os.environ["WEEK01_AUTH_ONLY"] = "false"
+    if services:
+        os.environ.update(services)
     sys.path.insert(0, str(backend))
     os.chdir(backend)
     from models.user_model import SessionLocal, User, engine, init_db
     from scripts.seed_supermarket import seed
 
-    assert engine.url.database == (path / "demo.db").as_posix()
+    if services:
+        assert engine.url.get_backend_name() == "mysql" and engine.url.database == "market_test"
+    else:
+        assert engine.url.database == (path / "demo.db").as_posix()
     init_db()
     seed()
     # Các tài khoản minh họa không có mật khẩu đăng nhập hợp lệ.
@@ -61,8 +72,9 @@ def run(path, suite="day4.mjs"):
         start(processes, [sys.executable, "-m", "uvicorn", "main:app", "--host",
                           "127.0.0.1", "--log-level", "error", "--port"], port, backend)
         web = free_port()
-        start(processes, ["node", "node_modules/next/dist/bin/next", "start",
-                          "-H", "127.0.0.1", "-p"], web, frontend)
+        command = (["npm.cmd" if os.name == "nt" else "npm", "run", "dev", "--"]
+                   if dev else ["node", "node_modules/next/dist/bin/next", "start"])
+        start(processes, [*command, "-H", "127.0.0.1", "-p"], web, frontend)
         subprocess.run(["node", f"tests/{suite}", str(web)], cwd=frontend, check=True, timeout=240)
     finally:
         for proc in reversed(processes):

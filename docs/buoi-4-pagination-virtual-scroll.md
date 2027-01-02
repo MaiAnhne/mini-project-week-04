@@ -15,11 +15,11 @@ Trong `week-04/src/frontend`, đặt `WEEK01_AUTH_ONLY=false` và `API_BASE_URL=
 
 | Thành phần | Trách nhiệm |
 | --- | --- |
-| [Table.tsx](../src/frontend/components/Table.tsx) | Axios tải từng đợt 20 dòng. TanStack Virtual dựng các dòng gần khung nhìn, thêm tối đa 4 dòng đệm mỗi phía. Hàng desktop cao 72 px, thẻ mobile cao 132 px. |
+| [Table.tsx](../src/frontend/app/dashboard/components/Table.tsx) | Axios tải từng đợt 20 dòng. TanStack Virtual dựng các dòng gần khung nhìn, thêm tối đa 4 dòng đệm mỗi phía. Hàng desktop cao 72 px, thẻ mobile cao 132 px. |
 | [useDebouncedValue.ts](../src/frontend/lib/useDebouncedValue.ts) | Trì hoãn cập nhật từ khóa và hủy bộ hẹn giờ cũ khi nhập tiếp. |
 | [api.ts](../src/frontend/lib/api.ts) và [Route Handler](../src/frontend/app/api/%5B...path%5D/route.ts) | Axios xử lý lỗi chung. Next.js chuyển tiếp tham số phân trang và gửi Bearer token phía máy chủ. |
-| [ProductTable.tsx](../src/frontend/components/ProductTable.tsx) | Đọc từng trang theo tên, SKU, danh mục hoặc mức tồn. |
-| [Dashboard.tsx](../src/frontend/app/dashboard/Dashboard.tsx) và [Chart.tsx](../src/frontend/components/Chart.tsx) | Đọc số liệu tổng hợp và sáu sản phẩm có tồn kho cao nhất. React.memo và useCallback hạn chế render lại biểu đồ. |
+| [ProductTable.tsx](../src/frontend/app/dashboard/components/ProductTable.tsx) | Đọc từng trang theo tên, SKU, danh mục hoặc mức tồn. |
+| [Dashboard.tsx](../src/frontend/app/dashboard/Dashboard.tsx) và [Chart.tsx](../src/frontend/app/dashboard/components/Chart.tsx) | Đọc số liệu tổng hợp và sáu sản phẩm có tồn kho cao nhất. React.memo và useCallback hạn chế render lại biểu đồ. |
 
 Cuộn vô hạn giảm lượng dữ liệu tải ban đầu. Cuộn ảo giảm số phần tử DOM. Các hàng đã tải vẫn nằm trong bộ nhớ JavaScript. Danh sách phân trang theo offset có thể thay đổi vị trí nếu tài khoản bị xóa giữa hai lượt tải.
 

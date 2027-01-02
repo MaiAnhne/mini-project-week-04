@@ -14,6 +14,6 @@ export default async function Page() {
     );
   if (!res.ok) redirect("/login");
   const user: User = await res.json();
-  if (process.env.WEEK01_AUTH_ONLY !== "false") return <Profile user={user} />;
+  if (process.env.WEEK01_AUTH_ONLY === "true") return <Profile user={user} />;
   return <Dashboard user={user} />;
 }

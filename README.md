@@ -1,10 +1,28 @@
-# Tuần 4 · Next.js và xác thực JWT
+# Tuần 4 · Dashboard quản lý cửa hàng
 
-[← Kho tổng Weekly Mini Projects](https://github.com/MaiAnhne/Weekly-mini-projects)
+[Kho tổng](https://github.com/MaiAnhne/Weekly-mini-projects) · [Hướng dẫn demo và giải thích kiến trúc](docs/bao-ve-dashboard.md)
 
-Buổi 1–2 xây dựng giao diện tài khoản kết nối [FastAPI tuần 1](https://github.com/MaiAnhne/mini-project-week-01). Người dùng có thể tạo tài khoản, đăng nhập, xem hồ sơ và đăng xuất.
+Dashboard Next.js 15 dùng FastAPI tuần 3 để quản lý sản phẩm, tìm tài khoản và xem thống kê. Backend này kế thừa phần xác thực của tuần 1 và bổ sung API kho hàng. Chế độ hồ sơ riêng vẫn dùng được với backend tuần 1.
 
-## Chạy buổi 1–2 trên máy cá nhân
+## Chạy dashboard từ đầu
+
+1. Khởi động [backend tuần 3](https://github.com/MaiAnhne/mini-project-week-03#readme) theo hướng dẫn Docker Compose. Kiểm tra [dịch vụ dữ liệu](http://127.0.0.1/api/health/services) và nạp sản phẩm mẫu nếu muốn xem biểu đồ có dữ liệu.
+2. Cài Git, Node.js 22 và mở PowerShell tại thư mục muốn lưu dự án.
+
+```powershell
+git clone https://github.com/MaiAnhne/mini-project-week-04.git
+cd mini-project-week-04/src/frontend
+Copy-Item .env.example .env.local
+$env:API_BASE_URL = "http://127.0.0.1/api"
+npm ci
+npm run dev
+```
+
+3. Mở [dashboard](http://localhost:3000/dashboard). Đăng nhập bằng tài khoản quản trị tuần 3 để xem đủ chức năng. Người dùng tự đăng ký có quyền hạn chế.
+
+Nếu chạy Uvicorn trực tiếp, dùng `http://127.0.0.1:8000`. Để lưu cấu hình cho lần sau, sửa `API_BASE_URL` trong `.env.local`. Biến PowerShell ưu tiên hơn tệp này. Nếu từng chạy buổi 1–2, đặt `WEEK01_AUTH_ONLY=false` và khởi động lại Next.js. Không đưa tệp môi trường cá nhân lên Git.
+
+## Tùy chọn · Chỉ chạy hồ sơ buổi 1–2
 
 Cần Git, Python 3.12 và Node.js 22. Mở hai cửa sổ PowerShell tại cùng thư mục lưu dự án.
 
@@ -33,6 +51,7 @@ Trong cửa sổ thứ hai, chạy các lệnh sau.
 git clone https://github.com/MaiAnhne/mini-project-week-04.git
 cd mini-project-week-04/src/frontend
 Copy-Item .env.example .env.local
+$env:WEEK01_AUTH_ONLY = "true"
 npm ci
 npm run dev
 ```
@@ -68,12 +87,12 @@ $env:WEEK01_AUTH_ONLY = "false"
 npm run dev
 ```
 
-Mở [Đăng nhập](http://localhost:3000/login) và dùng tài khoản tuần 3. Để xem lại hồ sơ buổi 2, mở PowerShell mới và chạy theo cấu hình mặc định của `.env.example`.
+Mở [Đăng nhập](http://localhost:3000/login) và dùng tài khoản tuần 3. Để xem lại hồ sơ buổi 2, đặt `WEEK01_AUTH_ONLY=true` và dùng API tuần 1 theo hướng dẫn trên.
 
 - `MarketShell.tsx` tổ chức thanh điều hướng, menu di động và vùng nội dung bằng Grid và Flexbox. Nút mặt trăng lưu lựa chọn giao diện vào localStorage.
 - `SummaryCard.tsx` hiển thị số liệu từ API. `Chart.tsx` so sánh tồn kho và phân nhóm theo số lượng. Nhấn **Sắp hết** để lọc những mặt hàng còn 1–5 đơn vị.
 - `ProductTable.tsx` hiển thị sản phẩm dạng bảng hoặc thẻ tùy chiều rộng. `Table.tsx` hiển thị danh sách tài khoản cho quản trị viên.
-- `app/dashboard/loading.tsx` cung cấp giao diện chờ qua Suspense của App Router. Dashboard cũng hiển thị khung chờ trong lúc Axios tải sản phẩm và danh mục.
+- `app/dashboard/loading.tsx` cung cấp giao diện chờ qua Suspense của App Router. Dashboard cũng hiển thị khung chờ trong lúc Axios tải thống kê và danh mục.
 
 ## Buổi 4 · Phân trang và cuộn ảo
 
@@ -89,3 +108,32 @@ Dùng cấu hình buổi 3 với backend tuần 3 có API `/products/page` và `
 Trong **Tổng quan**, biểu đồ thanh hiển thị tối đa sáu mặt hàng có tồn kho cao nhất. Biểu đồ vành khuyên cho biết tỷ lệ mặt hàng theo trạng thái. Nhấn vào một lát hoặc nút chú giải để mở danh sách đã lọc. Mỗi mặt hàng được tính một lần, bất kể còn bao nhiêu đơn vị.
 
 Mở **Luồng dữ liệu** để xem ba sơ đồ Mermaid về xác thực, truy vấn tồn kho và đồng bộ. [Hướng dẫn chạy bản production và kiểm thử buổi 5](docs/buoi-5-truc-quan-hoa.md).
+
+## Bản đồ mã nguồn
+
+| Buổi | Nội dung | Tệp trong src/frontend |
+|---|---|---|
+| 1 | App Router, layout và form | [layout.tsx](src/frontend/app/layout.tsx), [form.tsx](src/frontend/app/login/form.tsx) |
+| 2 | Xác thực phiên, chuyển tiếp JWT | [middleware.ts](src/frontend/middleware.ts), [auth.ts](src/frontend/lib/auth.ts) |
+| 3 | Giao diện và trạng thái chờ | [Dashboard.tsx](src/frontend/app/dashboard/Dashboard.tsx), [loading.tsx](src/frontend/app/dashboard/loading.tsx) |
+| 4 | Phân trang và cuộn ảo | [ProductTable.tsx](src/frontend/app/dashboard/components/ProductTable.tsx), [Table.tsx](src/frontend/app/dashboard/components/Table.tsx) |
+| 5 | Thống kê và sơ đồ | [Chart.tsx](src/frontend/app/dashboard/components/Chart.tsx), [Flow.tsx](src/frontend/app/dashboard/components/Flow.tsx) |
+
+## Luồng xử lý
+
+```mermaid
+flowchart TD
+  A[Đăng nhập] --> B[Next.js]
+  B --> C[FastAPI]
+  C -->|JWT| D[Cookie HttpOnly]
+  D --> E[Dashboard SSR]
+  E -->|Xác minh phiên| F[GET /users/me]
+  F -->|Hợp lệ| G[Dashboard CSR]
+  G --> H[Axios qua /api]
+  H -->|Bearer JWT| C
+  C --> I[(MySQL)]
+  C --> J[(Redis)]
+  I -->|Đồng bộ hằng ngày| K[(MongoDB)]
+```
+
+Bảng sản phẩm lấy 10 dòng mỗi trang từ `/products/page`. Biểu đồ lấy số liệu toàn kho từ `/products/overview`. Bảng tài khoản tải 20 dòng mỗi lần. Xem [kịch bản kiểm thử](docs/bao-ve-dashboard.md#kiểm-thử-tích-hợp) để kiểm tra bằng SQLite hoặc Docker.
