@@ -83,3 +83,9 @@ Dùng cấu hình buổi 3 với backend tuần 3 có API `/products/page` và `
 - Mỗi trang sản phẩm có tối đa 10 mặt hàng. Thống kê tổng kho độc lập với bộ lọc.
 
 [Xem cơ chế, cách chạy kiểm thử và kết quả đo](docs/buoi-4-pagination-virtual-scroll.md).
+
+## Buổi 5 · Biểu đồ và sơ đồ dữ liệu
+
+Trong **Tổng quan**, biểu đồ thanh hiển thị tối đa sáu mặt hàng có tồn kho cao nhất. Biểu đồ vành khuyên cho biết tỷ lệ mặt hàng theo trạng thái. Nhấn vào một lát hoặc nút chú giải để mở danh sách đã lọc. Mỗi mặt hàng được tính một lần, bất kể còn bao nhiêu đơn vị.
+
+Mở **Luồng dữ liệu** để xem ba sơ đồ Mermaid về xác thực, truy vấn tồn kho và đồng bộ. [Hướng dẫn chạy bản production và kiểm thử buổi 5](docs/buoi-5-truc-quan-hoa.md).
